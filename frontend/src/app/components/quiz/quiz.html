@@ -1,0 +1,144 @@
+<div class="quiz-card" #quizCard tabindex="-1">
+
+    <header class="quiz-header">
+        <h1>Flaggen-Quiz</h1>
+        <p>Teste dein geografisches Wissen und erkenne die Flaggen der Welt.</p>
+    </header>
+
+    <div class="sr-only" aria-live="polite" aria-atomic="true">
+        @if (quizService.currentCountry(); as country) {
+        @if (!quizService.loading() && !quizService.finished()) {
+        Frage {{ quizService.questionNumber() }}
+        von {{ quizService.totalQuestions }}.
+        {{ quizService.getFlagDescription(country) }}
+        Zu welchem Land gehört diese Flagge?
+        }
+        }
+    </div>
+
+    @if (quizService.loading()) {
+
+    <div class="quiz-box">
+        <p role="status">Länder werden geladen...</p>
+    </div>
+
+    } @else if (quizService.error()) {
+
+    <div class="quiz-box">
+        <p role="alert">{{ quizService.error() }}</p>
+
+        <button type="button" (click)="quizService.startQuiz()">
+            Erneut versuchen
+        </button>
+    </div>
+
+    } @else if (quizService.finished()) {
+
+    <div class="quiz-box result">
+        <h2>Quiz beendet!</h2>
+
+        <p>Du hast folgende Punktzahl erreicht:</p>
+
+        <p class="result-score">
+            {{ quizService.score() }} /
+            {{ quizService.totalQuestions }}
+        </p>
+
+        <p>Richtige Antworten: {{ quizService.score() }}</p>
+
+        <p>
+            Falsche Antworten:
+            {{ quizService.totalQuestions - quizService.score() }}
+        </p>
+
+        <button #restartButton type="button" (click)="quizService.startQuiz()">
+
+            Neues Spiel starten
+        </button>
+    </div>
+
+    } @else if (quizService.currentCountry(); as country) {
+
+    <div class="quiz-box progress-box">
+
+        <p class="question-counter">
+            Frage {{ quizService.questionNumber() }}
+            von {{ quizService.totalQuestions }}
+        </p>
+
+        <progress [value]="quizService.questionNumber()" [max]="quizService.totalQuestions"
+            aria-label="Fragenfortschritt">
+        </progress>
+
+        <div class="statistics" aria-live="polite">
+            <div>Punkte: {{ quizService.score() }}</div>
+            <div>Streak: {{ quizService.streak() }}</div>
+        </div>
+
+    </div>
+
+    <div class="quiz-box game-box">
+
+        <h2>Zu welchem Land gehört diese Flagge?</h2>
+
+        <img class="flag" [src]="countryService.flagSvgUrl(country)" [class.flag-loading]="quizService.flagLoading()"
+            (load)="quizService.flagLoading.set(false)" [alt]="quizService.getFlagDescription(country)" width="250">
+
+        <div class="answers">
+            @for (option of quizService.options(); track option.cca3) {
+
+            <button #answerButton type="button" (click)="quizService.checkAnswer(option)"
+                [disabled]="quizService.answered()" [class.correct]="quizService.answered() &&
+                            option.cca3 === country.cca3" [class.wrong]="quizService.answered() &&
+                            option.cca3 === quizService.selectedCountry()?.cca3 &&
+                            !quizService.isCorrect()">
+
+                {{ countryService.germanName(option) }}
+
+                @if (quizService.answered()) {
+
+                @if (option.cca3 === country.cca3) {
+                <span class="answer-icon" aria-hidden="true">
+                    ✓
+                </span>
+                <span class="sr-only">Richtige Antwort</span>
+
+                } @else if (
+                option.cca3 === quizService.selectedCountry()?.cca3
+                ) {
+                <span class="answer-icon" aria-hidden="true">
+                    ✗
+                </span>
+                <span class="sr-only">Falsche Antwort</span>
+                }
+                }
+
+            </button>
+            }
+        </div>
+
+        <div class="sr-only" aria-live="polite" aria-atomic="true">
+            @if (quizService.answered()) {
+            @if (quizService.isCorrect()) {
+            Richtig!
+            } @else {
+            Falsch! Die richtige Antwort ist
+            {{ countryService.germanName(country) }}.
+            }
+            }
+        </div>
+
+        <button class="next-button" type="button" (click)="quizService.nextQuestion()"
+            [disabled]="!quizService.answered()">
+
+            @if (quizService.questionNumber() === quizService.totalQuestions) {
+            Ergebnis anzeigen
+            } @else {
+            Nächste Frage
+            }
+
+        </button>
+
+    </div>
+    }
+</div>

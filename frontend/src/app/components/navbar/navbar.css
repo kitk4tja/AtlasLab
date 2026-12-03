@@ -1,0 +1,116 @@
+
+/* Gesamte Navigation */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0;
+  width: 100%;
+  padding: 0 5%;
+  background: #174A5B;
+  box-shadow: 0 4px 14px rgba(23, 74, 91, 0.12);
+}
+
+/* Alle Navigationslinks */
+nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 68px;
+  padding: 0 22px;
+  color: #FFFFFF;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+/* AtlasLab Logo */
+nav a.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 68px;
+  margin-right: auto;
+  padding: 0 22px;
+  color: #FFFFFF;
+  background: transparent;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+/* Logo beim Hover */
+nav a.logo:hover {
+  color: #FFFFFF;
+  background: #246477;
+}
+
+/* Einheitlicher Hover-Effekt */
+nav a:hover {
+  color: #FFFFFF;
+  background: #246477;
+}
+
+/* Aktive Seite bleibt ohne dauerhafte Hervorhebung */
+nav a.active {
+  color: #FFFFFF;
+  background: transparent;
+}
+
+/* Auch beim Hover auf der aktiven Seite heller werden */
+nav a.active:hover {
+  color: #FFFFFF;
+  background: #246477;
+}
+
+/* Tastaturbedienung */
+nav a:focus-visible {
+  outline: 3px solid #8FE0C0;
+  outline-offset: -4px;
+}
+
+/* Tablet und Smartphone */
+@media (max-width: 650px) {
+  nav {
+    justify-content: center;
+    padding: 0;
+  }
+
+  nav a.logo {
+    width: 100%;
+    justify-content: center;
+    margin: 0;
+    padding: 14px;
+  }
+
+  nav a:not(.logo) {
+    flex: 1;
+    min-height: 52px;
+    padding: 0 10px;
+    font-size: 0.88rem;
+  }
+}
+
+/* Kleine Smartphones */
+@media (max-width: 380px) {
+  nav {
+    flex-direction: column;
+  }
+
+  nav a:not(.logo) {
+    width: 100%;
+    flex: none;
+  }
+}
+
+/* Reduzierte Animationen */
+@media (prefers-reduced-motion: reduce) {
+  nav a {
+    transition: none;
+  }
+}

@@ -1,0 +1,195 @@
+
+<section class="wiki">
+
+  <header class="wiki-header">
+    <h1>Länder-Wiki</h1>
+    <p>Entdecke Länder, ihre Kulturen und ihre Besonderheiten.</p>
+  </header>
+
+  <div class="search-section">
+    <div>
+      <label for="country-search">Land oder Hauptstadt suchen</label>
+      <input
+        id="country-search"
+        type="search"
+        placeholder="z. B. Österreich oder Wien"
+        [value]="searchTerm()"
+        (input)="searchTerm.set($any($event.target).value)"
+      />
+    </div>
+
+    <div>
+      <label for="region-filter">Nach Kontinent filtern</label>
+      <select
+        id="region-filter"
+        [value]="selectedRegion()"
+        (change)="selectedRegion.set($any($event.target).value)"
+      >
+        @for (region of regions; track region) {
+          <option [value]="region">
+            {{ region === 'Alle' ? 'Alle Kontinente' : region }}
+          </option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="results-info" aria-live="polite">
+    {{ filteredCountries().length }} Länder gefunden
+  </div>
+
+  @if (loading()) {
+    <p role="status">Länder werden geladen ...</p>
+  }
+
+  @if (error()) {
+    <div role="alert">
+      {{ error() }}
+      <button type="button" (click)="loadCountries()">
+        Erneut versuchen
+      </button>
+    </div>
+  }
+
+  @if (!loading() && !error()) {
+    @if (filteredCountries().length === 0) {
+      <p>Keine passenden Länder gefunden.</p>
+    } @else {
+      <div class="country-grid">
+        @for (country of filteredCountries(); track country.cca3) {
+          <article class="country-card">
+
+            <img
+              [src]="flagUrl(country)"
+              [alt]="'Flagge von ' + countryService.germanName(country)"
+              loading="lazy"
+              width="160"
+              height="107"
+            />
+
+            <h2>{{ countryService.germanName(country) }}</h2>
+
+            <p>
+              <strong>Hauptstadt:</strong>
+              {{ countryService.germanCapital(country) || 'Keine Angabe' }}
+            </p>
+
+            <p>
+              <strong>Kontinent:</strong>
+              {{ country.region || 'Keine Angabe' }}
+            </p>
+
+            <button
+              type="button"
+              (click)="openDetails(country, $event)"
+              [attr.aria-expanded]="selectedCountry()?.cca3 === country.cca3"
+              aria-controls="country-details"
+            >
+              Details anzeigen
+            </button>
+
+          </article>
+        }
+      </div>
+    }
+  }
+
+  @if (selectedCountry(); as country) {
+    <div class="details-overlay" (click)="clearSelection()">
+
+      <section
+        class="country-details"
+        id="country-details"
+        aria-labelledby="detail-heading"
+        aria-modal="true"
+        role="dialog"
+        tabindex="-1"
+        (keydown)="handleDialogKeydown($event)"
+        (click)="$event.stopPropagation()"
+      >
+
+        <div class="details-header">
+          <div>
+            <span class="details-label">LÄNDER-STECKKARTE</span>
+
+            <h2 id="detail-heading">
+              {{ countryService.germanName(country) }}
+            </h2>
+
+            <p class="details-location">
+              {{ country.region }} · {{ country.subregion ?? 'Keine Region angegeben' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="details-main">
+
+          <div class="details-flag">
+            <img
+              [src]="flagUrl(country)"
+              [alt]="'Flagge von ' + countryService.germanName(country)"
+              width="240"
+            />
+          </div>
+
+          <div class="details-grid">
+
+            <article class="detail-item">
+              <span>Hauptstadt</span>
+              <strong>
+                {{ countryService.germanCapital(country) || 'Keine Angabe' }}
+              </strong>
+            </article>
+
+            <article class="detail-item">
+              <span>Fläche</span>
+              <strong>{{ country.area ?? 'Keine Angabe' }} km²</strong>
+            </article>
+
+            <article class="detail-item">
+              <span>Währungen</span>
+              <strong>{{ getCurrencies(country) }}</strong>
+            </article>
+
+            <article class="detail-item">
+              <span>Sprachen</span>
+              <strong>{{ getLanguages(country) }}</strong>
+            </article>
+
+          </div>
+        </div>
+
+        <div class="details-extra">
+          <h3>Weitere Informationen</h3>
+
+          <dl>
+            <dt>Offizieller Name</dt>
+            <dd>{{ country.name.official }}</dd>
+
+            <dt>Kontinent</dt>
+            <dd>{{ country.region || 'Keine Angabe' }}</dd>
+
+            <dt>Region</dt>
+            <dd>{{ country.subregion ?? 'Keine Angabe' }}</dd>
+
+            <dt>Nachbarländer (Ländercodes)</dt>
+            <dd>{{ getBorders(country) }}</dd>
+
+            <dt>Internet-Endung</dt>
+            <dd>{{ country.tld?.join(', ') ?? 'Keine Angabe' }}</dd>
+          </dl>
+        </div>
+
+        <button
+          type="button"
+          class="close-details-bottom"
+          (click)="clearSelection()"
+        >
+          Detailansicht schließen
+        </button>
+
+      </section>
+    </div>
+  }
+
+</section>
